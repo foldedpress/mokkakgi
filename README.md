@@ -1,4 +1,4 @@
-# 모깎기체 Mokkakgi 0.600
+# 모깎기체 Mokkakgi 1.000
 
 ![모깎기체](images/og.png)
 
@@ -12,7 +12,16 @@
 
 [Mokkakgi.zip](https://github.com/foldedpress/mokkakgi/releases/latest/download/Mokkakgi.zip): OTF, 웹용 WOFF2, 라이선스 전문
 
-0.600은 시험판입니다. 지금까지는 맥의 크롬 브라우저에서만 확인했습니다. 종이에 찍어 보거나 인디자인, 일러스트레이터, 윈도에서 써 보지는 못했습니다.
+1.000은 0.600을 처음 공개한 뒤 획 굵기를 고르게 맞추고(0.700) 이어 세 차례(0.800, 0.900, 1.000) 더 고친 판입니다. 그래도 지금까지는 맥의 크롬 브라우저에서만 확인했습니다. 종이에 찍어 보거나 인디자인, 일러스트레이터, 윈도에서 써 보지는 못했습니다.
+
+## 1.000에서 바뀐 내용
+
+- 틈은 가늘게, 모는 크게 깎았습니다.
+- ㄹ은 두 곳에만 틈을 내고 가운데 꺾임은 모만 깎아 접힌 띠로 했습니다. ㅎ 밑 ㅇ의 틈은 넷에서 둘로 줄였고, 겹받침(훑, 흙, 넋, 값)은 틈 없이 모만 깎았습니다.
+- 안쪽 모를 깊게 깎아 꺾인 띠가 모서리에서도 같은 굵기로 돌게 했습니다.
+- 획 굵기 폭비 Bold 1.50에서 1.32로, Light 1.35에서 1.24로, Stripe 1.13에서 1.14로
+
+폭비는 완성형 2,350자에서 잰 획 굵기의 5%와 95% 사이 비율이고, 짙기 편차는 글자마다 먹이 차지하는 넓이의 편차입니다. 둘 다 작을수록 고릅니다. 전체 기록은 [FONTLOG](FONTLOG.txt)에 있습니다.
 
 ## 견본
 
@@ -65,7 +74,7 @@ Strokes break at every corner with a 45-degree slit, like a segment display rebu
 
 - All 11,172 modern Hangul syllables, Latin with European accents, Greek, figures, punctuation and symbols: 12,322 characters
 - Styles: Bold, Light, Stripe
-- 0.600 is a trial release, so far checked only in Chrome on macOS
+- 1.000 comes after three rounds of revision since the first release (0.600), but so far it has been checked only in Chrome on macOS, not in print, InDesign, Illustrator or Windows.
 - Free for commercial use under the SIL Open Font License 1.1
 
 This font was made with AI. Claude was used for the drawing scripts, font production, checks, web page and this document. Han Haram set the direction, chose between versions and pointed out what to fix. No image-generation AI was used.
