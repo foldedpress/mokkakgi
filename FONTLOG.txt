@@ -4,7 +4,7 @@ FONTLOG for 모깎기체 (Mokkakgi)
 꺾이는 곳마다 45도 틈을 낸 글꼴
 Strokes break at every corner with a 45-degree slit, like a segment display rebuilt on Hangul proportions. Bold, Light and a striped cut.
 
-Version 1.000, 2026-12-21
+Version 1.001, 2026-12-26
 License: SIL Open Font License 1.1 (OFL.txt)
 
 AI
@@ -15,6 +15,13 @@ No image-generation AI was used.
 
 ChangeLog / 바뀐 내용
 ---------------------
+2026-12-26 (Version 1.001)
+- 인디자인 글꼴 메뉴에 한글 이름이 뜨도록 했습니다.
+- 세로쓰기에 맞춰 괄호, 줄표, 말줄임표, 따옴표, 쉼표, 마침표를 따로 준비했습니다.
+- 글자 모양과 가로 폭, 커닝은 1.000과 같습니다.
+- 맥의 크롬 브라우저와 인디자인 2027에서 확인했습니다. 종이에 찍어 보거나 일러스트레이터, 포토샵, 윈도에서 써 보지는 못했습니다.
+  The Korean name now shows up in InDesign's font menu. Adds forms for vertical setting. Letterforms, widths and kerning are unchanged.
+
 2026-12-21 (Version 1.000)
 - 틈은 가늘게, 모는 크게 깎았습니다.
 - ㄹ은 두 곳에만 틈을 내고 가운데 꺾임은 모만 깎아 접힌 띠로 했습니다. ㅎ 밑 ㅇ의 틈은 넷에서 둘로 줄였고, 겹받침(훑, 흙, 넋, 값)은 틈 없이 모만 깎았습니다.
