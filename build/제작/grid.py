@@ -529,7 +529,25 @@ class Scan(Cells):
         d=super().mins(l,hv,t,*k)
         if not t and hv and hv in 'ㅗㅛㅡ' and s.only: d['mb']=3
         return d
-    def rows(s,l,v,t): s.only=v in 'ㅗㅛㅡ'; s.wide=1 if not t and v in 'ㅗㅛㅡㅜㅠ' else 0; return super().rows(l,v,t)      # 1.0(0.900): 받침 없는 ㅗㅛㅡㅜㅠ의 보는 세 줄. 기운모꼴, 오락실체와 같은 생각
+    tier=True                  # 받침 있는 글자는 줄 자리를 못박는다
+    def rows(s,l,v,t):
+        s.only=v in 'ㅗㅛㅡ'; s.wide=1 if not t and v in 'ㅗㅛㅡㅜㅠ' else 0; r=super().rows(l,v,t)      # 1.0(0.900): 받침 없는 ㅗㅛㅡㅜㅠ의 보는 세 줄. 기운모꼴, 오락실체와 같은 생각
+        return s.fixed(dict(r),l,t) if t and s.tier else r
+    def fixed(s,r,l,t):
+        """1.100: 받침이 있으면 첫닿자, 보, 받침이 앉는 줄을 모임꼴마다 하나로 둔다. 그동안은 남는 줄을 글자마다 따로 나눠 같은 ㅂ이 10줄에서 13줄 사이를 오갔다"""
+        j=last(l); e=last(t); hv=r['hv']; hat=j in 'ㅎㅊ'; three=j in 'ㄹㅌ'; low=t in 'ㄱㄲㄴ'; cap=e in 'ㅎㅊ'
+        c1=25 if j in 'ㅅㅇㅎㅊ' else 24      # 뾰족하거나 둥근 닿자는 한 줄 높이
+        if not hv: c0=11 if hat else 12; f1=9 if low else min(11,c0-1) if cap else 10; r.update(a=2,z=2,c0=c0,c1=c1,f0=0,f1=f1); return r
+        if r['under']:
+            c0=15 if hat else 16; f1=7 if low else 9 if cap else 8
+            if hat and cap: return r
+            b0=c0-3; r.update(a=2,m=2,z=2,c0=c0,c1=c1,b0=b0,b1=b0+2,u0=b0-3,f0=0,f1=f1); return r
+        c0=14 if hat or three else 15; f1=8 if low else 10 if cap or any(k in 'ㄹㅌ' for k in DBL.get(t,t)) else 9
+        b0=11 if hv in 'ㅗㅛㅡ' else c0-3; r.update(a=2,m=2,z=2,c0=c0,c1=c1,b0=b0,b1=b0+2,f0=0,f1=f1)
+        if hv in 'ㅜㅠ': r['u0']=min(b0-1,f1+(1 if cap else 0))
+        return r
+    def arms(s,l,r,q,B,y0,y1,ha):
+        return super().arms(l,r,q,B,11 if s.tier and 'f1' in r else y0,y1,ha)      # 곁줄기 높이도 받침과 상관없이 하나
     def jamo(s,j,B,t,b,pos):
         """ㅊㅎ의 꼭지는 두 줄. 글자 키는 두고 가로줄과 다리를 한 줄 내린다. 납작한 ㅎ은 ㅇ의 속을 지키려고 한 줄로 둔다"""
         x0,y0,x1,y1=B; w,h=x1-x0,y1-y0
@@ -540,6 +558,7 @@ class Scan(Cells):
         return p|R(x0,y1-b,x1,y1)|s.o((x0+i,y0,x1-i,y1-b-g),t,s.ring(b))
 ARCADE=Arcade(W=21,H=21,TV=4,TH=3,NORM=2,corner=2,gr=.45,grx=.45,GAP=.09,fill=.35,vh=1.5,arm=.14,UL=.28,UT=.12,lace=False,part=7)      # 오락실체
 SCAN=Scan(W=25,H=25,TV=3,TH=2,NORM=2,corner=2,gr=.8,grx=.8,GAP=.1,fill=.15,vh=1.6,arm=.14,UL=.28,UT=.12,lace=False,part=7)      # 주사선체
+SCAN0=Scan(tier=False,W=25,H=25,TV=3,TH=2,NORM=2,corner=2,gr=.8,grx=.8,GAP=.1,fill=.15,vh=1.6,arm=.14,UL=.28,UT=.12,lace=False,part=7)      # 1.001까지의 줄 나누기. 목표 짙기를 잴 때만 쓴다
 PIX=Slant(W=14,H=15,TV=2,TH=1,NORM=4,corner=1,gr=1,grx=.8,GAP=.12,fill=.1,vh=2,arm=.14,UL=.3,UT=.12,lace=False,rail=1,foot=True)              # 기운모꼴
 def key(i): return CHO[i//588],JUNG[i//28%21],JONG[i%28]
 def sheet(E,rows,out,u=6,pad=1):

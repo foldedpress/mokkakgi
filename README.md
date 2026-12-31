@@ -1,10 +1,10 @@
-# 모깎기체 Mokkakgi 1.001
+# 모깎기체 Mokkakgi 1.100
 
 ![모깎기체](images/og.png)
 
 획이 꺾이는 곳마다 45도로 틈을 낸 글꼴입니다. 전자시계의 숫자판처럼 획을 토막으로 나눴지만, 한글의 짜임을 먼저 잡고 그 위에 틈을 내도록 했습니다.
 
-틈의 폭은 글자마다 같게 맞췄습니다. Bold는 26, Light는 24입니다(글자 크기 1,000 기준). Stripe는 Bold에 가로줄을 그어 만들었고, 줄이 획의 끝에 어중간하게 걸리지 않도록 글자마다 획의 높이를 줄에 맞췄습니다.
+틈의 폭은 어느 글자에서나 비슷하게 맞췄습니다. Bold는 16, Light는 15쯤입니다(글자 크기 1,000 기준). Stripe는 Bold에 가로줄을 그어 만들었고, 줄이 획의 끝에 어중간하게 걸리지 않도록 글자마다 획의 높이를 줄에 맞췄습니다.
 
 소개와 써 보기: https://notjust.co.kr/mokkakgi/
 
@@ -14,19 +14,20 @@
 
 맥의 크롬 브라우저와 인디자인 2027에서 확인했습니다. 종이에 찍어 보거나 일러스트레이터, 포토샵, 윈도에서 써 보지는 못했습니다.
 
-## 1.001에서 바뀐 내용
+## 1.100에서 바뀐 내용
 
-- 인디자인 글꼴 메뉴에 한글 이름이 뜨도록 했습니다.
-- 세로쓰기에 맞춰 괄호, 줄표, 말줄임표, 따옴표, 쉼표, 마침표를 따로 준비했습니다.
-- 글자 모양과 가로 폭, 커닝은 1.000과 같습니다.
+- 글자마다 짙기를 고르게 맞췄습니다. 유난히 짙거나 옅어 보이는 글자가 없도록 획 굵기를 글자마다 다시 정했습니다. 자주 쓰는 한글 2,350자의 짙기 편차는 Bold가 4.1%에서 1.1%로, Light가 5.5%에서 1.8%로, Stripe가 6.8%에서 0.9%로 줄었습니다.
+- 받침이 달라도 같은 닿자는 키와 굵기가 같아 보이게 했습니다. 발, 밤, 벌, 별의 ㅂ이 그렇습니다.
+- 좁은 자리에서 찌그러지던 낱자를 폈습니다. 닫의 ㄷ, 값의 ㅂ, 글의 ㄹ, 앉의 ㄴ이 제 모양으로 서게 했습니다.
+- 글자 폭은 1.001과 같고, 커닝은 새 모양에 맞춰 다시 쟀습니다.
 
 전체 기록은 [FONTLOG](FONTLOG.txt)에 있습니다.
 
-## 1.000을 받으셨다면
+## 앞 판을 받으셨다면
 
-인디자인을 끄고 앞 판의 파일을 새 파일로 바꿔 설치해 주세요. 이미 짜 둔 문서도 그대로 열립니다. 가로로 짠 글은 글자와 줄이 제자리에 있고, 세로로 짠 글은 부호와 글자 사이가 달라지니 줄 길이를 한번 살펴봐 주세요.
+인디자인을 끄고 앞 판의 파일을 새 파일로 바꿔 설치해 주세요. 이미 짜 둔 문서도 그대로 열립니다. 글자 폭은 그대로지만 커닝이 달라져 줄 길이가 조금 바뀔 수 있습니다. 앞 판으로 짠 글을 인디자인에서 새 판으로 열어 보니 1% 안쪽이었습니다. 마무리한 문서라면 줄이 바뀐 곳이 없는지 한번 살펴봐 주세요.
 
-맥에서 글꼴 이름이 계속 영문으로 보이면 인디자인을 끄고, 파인더의 '폴더로 이동'에서 `~/Library/Caches/Adobe InDesign`을 연 뒤 그 안의 `AdobeFnt_OSFonts.lst`를 찾아 지워 주세요. 지워도 인디자인이 켜지면서 새로 만드는 파일입니다.
+1.000에서 바로 넘어오셨다면, 세로로 짠 글은 부호와 글자 사이도 달라지니 함께 살펴봐 주세요. 맥에서 글꼴 이름이 계속 영문으로 보이면 인디자인을 끄고, 파인더의 '폴더로 이동'에서 `~/Library/Caches/Adobe InDesign`을 연 뒤 그 안의 `AdobeFnt_OSFonts.lst`를 찾아 지워 주세요. 지워도 인디자인이 켜지면서 새로 만드는 파일입니다.
 
 ## 견본
 
@@ -79,7 +80,7 @@ Strokes break at every corner with a 45-degree slit, like a segment display rebu
 
 - All 11,172 modern Hangul syllables, Latin with European accents, Greek, figures, punctuation and symbols: 12,322 characters
 - Styles: Bold, Light, Stripe
-- 1.001 makes the Korean name show up in InDesign's font menu and adds forms for vertical setting. Letterforms, widths and kerning are the same as 1.000. Checked in Chrome and InDesign 2027 on macOS, not in print, Illustrator, Photoshop or Windows.
+- 1.100 evens out the text colour: stroke weights are set per syllable, the same initial consonant keeps its height and weight whatever the final, and letters that were squashed in tight spots keep their shape. Advance widths are the same as 1.001; kerning was measured again, so line lengths may change slightly. Checked in Chrome and InDesign 2027 on macOS, not in print, Illustrator, Photoshop or Windows.
 - Free for commercial use under the SIL Open Font License 1.1
 
 This font was made with AI. Claude was used for the drawing scripts, font production, checks, web page and this document. Han Haram set the direction, chose between versions and pointed out what to fix. No image-generation AI was used.

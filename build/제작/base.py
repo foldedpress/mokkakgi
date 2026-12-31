@@ -4,7 +4,7 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'..','글꼴'); os.makedirs(OUT,exist_ok=True)
 VER='0.100'
-VERS={'Bangulmo':'1.101','Kiunmo':'1.001','Semokkol':'1.001','Mokkakgi':'1.001','Jilju':'1.101','Gubeungwan':'1.001','Jusaseon':'1.001','Oraksil':'1.001'}      # 글꼴마다 판 번호가 다르다. 여기 없는 벌은 make_pixel.py와 make_vec.py의 VER을 쓴다
+VERS={'Bangulmo':'1.101','Kiunmo':'1.001','Semokkol':'1.001','Mokkakgi':'1.100','Jilju':'1.101','Gubeungwan':'1.001','Jusaseon':'1.100','Oraksil':'1.001'}      # 글꼴마다 판 번호가 다르다. 여기 없는 벌은 make_pixel.py와 make_vec.py의 VER을 쓴다
 OFL='This Font Software is licensed under the SIL Open Font License, Version 1.1. https://openfontlicense.org'
 def gn(c): return 'space' if c==32 else 'uni%04X'%c if c<0x10000 else 'u%X'%c
 def widths(t,o,hm):

@@ -4,7 +4,7 @@ FONTLOG for 모깎기체 (Mokkakgi)
 꺾이는 곳마다 45도 틈을 낸 글꼴
 Strokes break at every corner with a 45-degree slit, like a segment display rebuilt on Hangul proportions. Bold, Light and a striped cut.
 
-Version 1.001, 2026-12-26
+Version 1.100, 2027-01-01
 License: SIL Open Font License 1.1 (OFL.txt)
 
 AI
@@ -15,6 +15,16 @@ No image-generation AI was used.
 
 ChangeLog / 바뀐 내용
 ---------------------
+2027-01-01 (Version 1.100)
+- 글자마다 짙기를 고르게 맞췄습니다. 유난히 짙거나 옅어 보이는 글자가 없도록 획 굵기를 글자마다 다시 정했습니다. 자주 쓰는 한글 2,350자의 짙기 편차는 Bold가 4.1%에서 1.1%로, Light가 5.5%에서 1.8%로, Stripe가 6.8%에서 0.9%로 줄었습니다.
+- 받침이 달라도 같은 닿자는 키와 굵기가 같아 보이게 했습니다. 발, 밤, 벌, 별의 ㅂ이 그렇습니다.
+- 좁은 자리에서 찌그러지던 낱자를 폈습니다. 닫의 ㄷ, 값의 ㅂ, 글의 ㄹ, 앉의 ㄴ이 제 모양으로 서게 했습니다.
+- 글자 폭은 1.001과 같고, 커닝은 새 모양에 맞춰 다시 쟀습니다.
+- 짙기 편차는 글자를 100픽셀로 찍어 흐리게 본 값으로 쟀습니다.
+- 소개 글에 26과 24로 잘못 적어 두었던 틈의 폭을 16과 15로 바로잡았습니다. 1.000부터 이 폭이었습니다.
+- 맥의 크롬 브라우저와 인디자인 2027에서 확인했습니다. 종이에 찍어 보거나 일러스트레이터, 포토샵, 윈도에서 써 보지는 못했습니다.
+  Stroke weights are now set per syllable so the text colour stays even, the same initial consonant keeps its height and weight whatever the final, and letters that were squashed in tight spots keep their shape. Advance widths are unchanged; kerning was measured again.
+
 2026-12-26 (Version 1.001)
 - 인디자인 글꼴 메뉴에 한글 이름이 뜨도록 했습니다.
 - 세로쓰기에 맞춰 괄호, 줄표, 말줄임표, 따옴표, 쉼표, 마침표를 따로 준비했습니다.

@@ -1,4 +1,5 @@
-import sys,os
+import sys,os,json
+import level      # 셈 줄기 수를 numpy보다 먼저 정한다
 from latin import *
 from base import *
 from fontTools.pens.t2CharStringPen import T2CharStringPen
@@ -28,6 +29,21 @@ def letters(key,st,W,XH):
     elif st.kind=='tri': LT.update(roman.delta(HANS[key](),st.tv,st.th,X=XH))
     elif getattr(st,'cw',0): LT=roman.knock(LT,st.tv,st.th,st.cw)
     return roman.dress(LT,st,XH,HANS[key]() if st.kind=='tri' else None)
+EVEN={'cut':'even_MiterLight.json','cutb':'even_Miter.json','cuts':'even_Stripe.json'}      # 1.100: level.py와 level_st.py가 미리 푼 획 굵기의 배율
+def baked(a):
+    """한글 한 묶음을 푼 배율로 그려 글자 자료(프로그램)로 돌려준다. 여러 코어에서 나눠 돈다"""
+    key,I=a; K=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),EVEN[key])))
+    if key=='cuts': import level_st; F=level_st.Stripe(); return [(i,cs(F.draw(i,K[chr(0xAC00+i)]),F.H.ADV).program) for i in I]
+    H=HANS[key](); R=[]
+    with bold.was(H): T=mean(H); M=statistics.mean(middle(tuned(H,ord(c)-0xAC00,T,*H.tone)[0]) for c in SAMPLE)
+    for i in I:
+        l,v,t=dc(i); H.hit=not(v=='ㅜ' and l in 'ㄱㄲㅅㅆㅈㅉㅊㅋ')      # 받침 없는 ㅜ의 기둥 끝은 이 값을 따른다. 정해 두지 않으면 앞에 그린 글자의 값이 남아, ONLY로 몇 자만 구울 때 모양이 달라진다
+        o,g=H.fit(l,v,t)
+        if o['t'] and H.SEAT: y=H.SEAT['up'][o['ty']]
+        else:
+            with bold.was(H): y=lift(middle(H.put(o,g,(1,)*7)),M)
+        R.append((i,cs(H.put(o,g,K[chr(0xAC00+i)]).transform(1,0,0,1,0,y),H.ADV).program))      # 높이는 굵기를 바꾸기 전 글자에서 정한다
+    return R
 COMP=[chr(c) for c in range(0x3131,0x3164)]
 VER='1.000'
 ONLY=[ord(c)-0xAC00 for c in os.environ['ONLY'] if '가'<=c<='힣'] if 'ONLY' in os.environ else range(11172)      # 시험 굽기: ONLY='고칠 글자들'
@@ -90,7 +106,8 @@ def glyphs(key,hangul=True):
     from signs import signs
     from more import more,WIDE
     from extra import extra
-    en,ko,sn,wt,st,(W,XH),sb,e=STY[key]; H=HANS[key](); A=H.ADV; race=key[:4]=='race'; T=mean(H)
+    en,ko,sn,wt,st,(W,XH),sb,e=STY[key]; H=HANS[key](); H.CLEAR=key=='cutb'; A=H.ADV; race=key[:4]=='race'
+    with bold.was(H): T=mean(H)      # ㄷ을 고치기 전의 평균: 괄호 안 글자가 덩달아 달라지지 않게
     def cut(ch,p):      # 질주체는 왼쪽 끝을 모두 칼날로
         if not race or not(ch.isalnum() or ch in LT or ch in '¡¿£¥¢§¶†‡•±÷≠'): return p
         return roman.blades(p,st.tv,st.th,.62) if ch in '-‐–—―=+±÷≠_~' else roman.blades(p,st.tv,st.th)
@@ -162,11 +179,20 @@ if __name__=='__main__':
     flat=lambda p:draw(None,p,0,0,-1) and [[(x,y) for x,y in c] for c in [[(a,b) for a,b in k] for k in draw(None,p,0,0,1)]]
     flat2=lambda p:[[(x,-y) for x,y in c] for c in draw(None,p,0,0,1)]
     for key in sys.argv[1:] or STY:
-        en,ko,sn,wt,st,sb,e,G=glyphs(key)
+        en,ko,sn,wt,st,sb,e,G=glyphs(key,key not in EVEN)
         K=kern(G,sb,flat2,AIR.get(key,0))
         g={};a={}
+        if e=='stripe': import level_st; F=level_st.Stripe()
+        if key in EVEN:
+            from concurrent.futures import ProcessPoolExecutor
+            from fontTools.misc.psCharStrings import T2CharString
+            n=int(os.environ.get('JOBS',4)); I=list(ONLY)
+            with ProcessPoolExecutor(n) as X:
+                for r in X.map(baked,[(key,I[j::n*3]) for j in range(n*3)]):
+                    for i,q in r: g[0xAC00+i]=T2CharString(program=q); a[0xAC00+i]=round(HANS[key].ADV if hasattr(HANS[key],'ADV') else HANS[key]().ADV)
         for c,(p,w) in G.items():
             if p is not None: p=effect(p,e,c)
+            if p is not None and e=='stripe' and (ROMAN(c) or 48<=c<=57): p=F.roman(p)      # 로마자와 숫자도 같은 짙기로
             g[c]=cs(p,w);a[c]=round(w)
         if DROP: print('줄을 뺀 곳',len(DROP)); DROP.clear()
         build(en,ko,sn,1000,880,240,g,a,K,ver=VER,weight=wt,cap=700,xh=STY[key][5][1],italic=12 if e in('race','shear') else 0)

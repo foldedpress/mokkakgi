@@ -513,4 +513,4 @@ Miter.cw=16; Miter.R=150                      # 모깎기체 Bold, Stripe: 틈�
 MiterLight.cw=15; MiterLight.R=68             # 모깎기체 Light도 같은 몫으로
 # 1.0 개선은 벌 묶음마다 따로 적는다(2026-12-21, 에이전트 셋이 나눠 맡음)
 import os as _os
-for _f in('push_bm.py','push_od.py'): exec(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),_f)).read())
+for _f in('push_bm.py','push_od.py','push_even.py'): exec(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),_f)).read())

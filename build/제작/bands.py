@@ -68,7 +68,7 @@ def groups(p,own,E):
         else: G[i]=[i]
     mine={j:{e[4] for i in q for e in E[own[i][0]:own[i][1]]} for j,q in G.items()}
     return C,B,G,mine
-def settle(L,bar,gap,step,wid,tall,k,hangul,top,pins={},low=2,cap=False,room=None,firm=False):
+def settle(L,bar,gap,step,wid,tall,k,hangul,top,pins={},low=2,cap=False,room=None,firm=False,foot=True):
     """획을 k줄로 놓고 변마다 앉을 줄을 정한다. 반환: (줄 번호들, 일그러진 정도)"""
     n=len(L); H_=lambda a,b:(L[b][1]-L[a][1]+GAP)/PER; near=lambda t,b:L[b][1]-L[t][1]<30 and not hangul or cap and L[b][1]>max(y for _,y in L)-130 and wid[b]<240      # Q 꼬리처럼 바짝 붙은 조각은 줄 틈만 두고 붙인다. cap이면 ㅎㅊ 꼭지도 가로줄에 바로 얹는다
     if hangul: y0=min(y for _,y in L);y1=max(y for _,y in L); R=room or (0,ROWS); q=lambda y,a=R[0],b=R[1]:(y-y0)/(y1-y0)*((b-a)*PER-GAP)+ORG+a*PER; ideal=[(q(y)-ORG+(GAP if c=='T' else 0))/PER for c,y in L]
@@ -78,7 +78,7 @@ def settle(L,bar,gap,step,wid,tall,k,hangul,top,pins={},low=2,cap=False,room=Non
     flat=[L[a][1] for a,b in tall if L[b][1]-L[a][1]<150]; lone={i for i in range(n) if L[i][0]=='B' and wid[i]<240 and not any(i in q for q in bar|tall) and any(0<=y-L[i][1]<90 for y in flat)}      # 납작한 ㅈㅊ 다리 사이의 ㅗ 토막(좋 출): 보에 붙여야 다리 밑으로 보인다
     slit-={(t,b) for t,b in slit if b in lone}; near_=near; near=lambda t,b:b in lone or near_(t,b)
     chip={(b,t) for b,t in bar if hangul and L[t][1]-L[b][1]<=66 and min(wid[b],wid[t])<240}      # 짧은 기둥 토막과 꼭지
-    base=min(range(n),key=lambda i:(L[i][1],-wid[i])) if room else -1; K_=lambda b:max(k,3) if b==base else k      # 받침 없는 ㅗ ㅛ ㅡ의 밑줄은 다른 획이 두 줄이 되어도 세 줄로 나란하다
+    base=min(range(n),key=lambda i:(L[i][1],-wid[i])) if room and foot else -1; K_=lambda b:max(k,3) if b==base else k      # 받침 없는 ㅗ ㅛ ㅡ의 밑줄은 다른 획이 두 줄이 되어도 세 줄로 나란하다
     C=[(b,t,1 if (b,t) in chip else K_(b)) for b,t in bar]+([(t,b,-K_(b)) for b,t in bar if (b,t) not in chip and 66<L[t][1]-L[b][1]<4*PER]+[(b,t,-1) for t,b in slit]+[(t,b,-2) for b,t in chip] if firm else [])+[(a,b,max(1,min(k,low))) for a,b in step]+[(t,b,0 if near(t,b) else 1 if k<3 or (t,b) in slit else 2) for t,b in gap]+[(a,b,max(k,3 if firm else 0,int(H_(a,b)*.75)) if k>1 else 1) for a,b in tall]
     for K in 'TB':
         s=[i for i in od if L[i][0]==K]; C+=[(a,b,0) for a,b in zip(s,s[1:])]
@@ -130,39 +130,61 @@ def settle(L,bar,gap,step,wid,tall,k,hangul,top,pins={},low=2,cap=False,room=Non
     return r,J
 SLIT=40      # 글자 엔진이 낸 틈(모깎기체의 26)은 이보다 좁다
 THIN=14      # 획을 한 줄 줄이는 값: 이만큼 더 일그러져야 세 줄을 두 줄로 낮춘다
+HOLD=None      # 1.100: 여기에 빈 사전을 걸어 두면 처음 앉힌 줄을 적어 두고, 폭만 바뀐 같은 글자는 그 줄에 그대로 앉힌다
+def held(L):
+    if not HOLD: return None
+    r=[]; Z=sorted((k[1],PER*v-(GAP if k[0]=='T' else 0)) for k,v in HOLD.items())
+    for c,y in L:
+        q=min((k for k in HOLD if k[0]==c),key=lambda k:abs(k[1]-y),default=None)
+        if q is None or abs(q[1]-y)>4:      # 폭이 바뀌어 새로 생긴 가로변은 위아래로 아는 선 사이의 비례로 줄을 정한다
+            a=max((z for z in Z if z[0]<=y),default=Z[0]); b=min((z for z in Z if z[0]>=y),default=Z[-1]); n=a[1]+(b[1]-a[1])*(y-a[0])/max(1e-6,b[0]-a[0]); r.append(round((n+(GAP if c=='T' else 0))/PER))
+        else: r.append(HOLD[q])
+    return r
+def lay(p,L,E,own,r):
+    """변마다 정해진 줄 r로 토막을 옮긴다. 반환: (앉은 글자, 토막마다 (앉은 토막, 앞 토막, 높이를 옮기는 함수))"""
+    n=len(L)
+    to=[ORG+PER*r[i]-(GAP if L[i][0]=='T' else 0) for i in range(n)]
+    # 토막마다 제 변만 따라 옮긴다. 위나 아래 변이 없는 토막은 이웃 토막을 따른다
+    C,B,G,mine=groups(p,own,E); o=Path(); P=o.getPen(); out=[]
+    for j,q in G.items():
+        m=set(mine[j]); ys=[L[i][1] for i in m]; a,b=min(B[i][1] for i in q),max(B[i][3] for i in q)
+        if not(ys and min(ys)<a+.15*(b-a) and max(ys)>b-.15*(b-a) and {L[i][0] for i in m}=={'T','B'}):
+            near=[i for h in G if h!=j and B[h][0]<B[j][2]+46 and B[h][2]>B[j][0]-46 and B[h][1]<b+46 and B[h][3]>a-46 for i in mine[h]]
+            m|={i for i in near if a-130<L[i][1]<b+130}
+        w=Path(); [C[i].draw(w.getPen()) for i in q]; m=m or set(range(n)); src,dst=[L[i][1] for i in m],[to[i] for i in m]; v=warp(w,src,dst); v.draw(P)
+        out.append((v,w,lambda y,src=src,dst=dst:shift(y,src,dst)))
+    return o,out
 def seat(p,hangul,want=3,pins={},room=None,parts=False):
     """가로획을 줄 칸에 앉힌다. want: 획에 줄 몇 줄을 줄지, pins: 꼭 지킬 높이, room: 쓸 줄(아래, 위). parts면 토막마다 (앉은 토막, 앞 토막, 높이를 옮기는 함수)"""
     L,bar,gap,step,wid,tall,E,own=levels(p); n=len(L)
     if L:
-        best=None; thin=THIN
+        best=None; thin=THIN; kept=held(L)
         goes=[[(k,2,False,True) for k in range(want,1,-1)],[(2,1,False,True),(2,1,True,True)]] if hangul else []
-        for go in goes+[[(*g,False) for g in go] for go in([(k,2,False) for k in range(want,1,-1)],[(2,1,False),(2,1,hangul)],[(1,1,hangul)])]:      # 자리가 없으면 기둥 턱을 한 줄로 낮추고 꼭지를 붙인다. 그래도 없으면 획을 한 줄로
+        for go in [] if kept else goes+[[(*g,False) for g in go] for go in([(k,2,False) for k in range(want,1,-1)],[(2,1,False),(2,1,hangul)],[(1,1,hangul)])]:      # 자리가 없으면 기둥 턱을 한 줄로 낮추고 꼭지를 붙인다. 그래도 없으면 획을 한 줄로
             for k,low,cap,firm in go:
                 q=settle(L,bar,gap,step,wid,tall,k,hangul,ROWS+1,pins,low,cap,room,firm)
                 if q and (best is None or q[1]+thin*(want-k)<best[1]): best=(q[0],q[1]+thin*(want-k),k)
             if best: break
-        r=best[0]; to=[ORG+PER*r[i]-(GAP if L[i][0]=='T' else 0) for i in range(n)]
-        # 토막마다 제 변만 따라 옮긴다. 위나 아래 변이 없는 토막은 이웃 토막을 따른다
-        C,B,G,mine=groups(p,own,E); o=Path(); P=o.getPen(); out=[]
-        for j,q in G.items():
-            m=set(mine[j]); ys=[L[i][1] for i in m]; a,b=min(B[i][1] for i in q),max(B[i][3] for i in q)
-            if not(ys and min(ys)<a+.15*(b-a) and max(ys)>b-.15*(b-a) and {L[i][0] for i in m}=={'T','B'}):
-                near=[i for h in G if h!=j and B[h][0]<B[j][2]+46 and B[h][2]>B[j][0]-46 and B[h][1]<b+46 and B[h][3]>a-46 for i in mine[h]]
-                m|={i for i in near if a-130<L[i][1]<b+130}
-            w=Path(); [C[i].draw(w.getPen()) for i in q]; m=m or set(range(n)); src,dst=[L[i][1] for i in m],[to[i] for i in m]; v=warp(w,src,dst); v.draw(P)
-            if parts: out.append((v,w,lambda y,src=src,dst=dst:shift(y,src,dst)))
-        p=o
+        r=kept or best[0]
+        if HOLD is not None and not kept: HOLD.update(zip(L,r))
+        p,out=lay(p,L,E,own,r)
         if parts: return out
     return p
-def lines(p):
+def lines(p,crumb=None,clean=False):
     """모양은 그대로 두고 줄만 긋는다"""
     p=union([p])
     g=[rect(-900,ORG+PER*i-GAP,3000,ORG+PER*i) for i in range(-6,ROWS+4)]
     h=Path();[q.draw(h.getPen()) for q in g]; p=minus(p,h); o=Path()
     for c in p.contours:
         ys=[q[1] for q in flatten(c)]
-        if max(ys)-min(ys)>=10 and abs(c.area)>=CRUMB: c.draw(o.getPen())      # 모서리 틈과 줄이 함께 잘라 낸 부스러기는 버린다
+        if max(ys)-min(ys)>=10 and abs(c.area)>=(crumb or CRUMB): (trim(c) if clean else c).draw(o.getPen())      # 모서리 틈과 줄이 함께 잘라 낸 부스러기는 버린다
     return o
+def trim(c,d=5,far=12):
+    """줄 토막의 옆으로 종잇장처럼 얇게 삐져나온 가시를 잘라 낸다(ㄲ의 왼쪽)"""
+    x0,y0,x1,y1=c.bounds; q=Path(); c.draw(q.getPen())
+    if y1-y0<24: return q
+    m=clip(q,rect(x0-9,y0+d,x1+9,y1-d)).bounds; a=m[0] if m[0]-x0>far else x0; b=m[2] if x1-m[2]>far else x1
+    return clip(q,rect(a,y0-1,b,y1+1)) if (a,b)!=(x0,x1) else q
 CRUMB=460
 def inks(p):
     """떨어진 토막마다 나눈다. 속구멍은 바깥선에 붙인다"""
@@ -176,10 +198,10 @@ def inks(p):
     return out
 def tri3(a,b,c):
     p=Path(); P=p.getPen(); P.moveTo(a); P.lineTo(b); P.lineTo(c); P.closePath(); return orient(p)
-def miter(p,H,marks,room=None):
+def miter(p,H,marks,room=None,S=None):
     """깎지 않은 획을 먼저 줄 칸에 앉히고, 그 자리에서 귀를 깎고 45도 틈을 딴다. 줄은 맨 나중에 긋는다"""
     from bold import grow
-    out=[]; S=seat(p,True,room=room,parts=True); V=[[q for c in w.contours for q in flatten(c)] for _,w,_ in S]; job=[[] for _ in S]
+    out=[]; S=S or seat(p,True,room=room,parts=True); V=[[q for c in w.contours for q in flatten(c)] for _,w,_ in S]; job=[[] for _ in S]
     for m in marks:      # 깎을 자리가 어느 토막의 것인지 꼭짓점으로 찾는다
         d=[min(abs(x-m[1])+abs(y-m[2]) for x,y in v) for v in V]; i=min(range(len(d)),key=d.__getitem__)
         if d[i]<4: job[i].append(m)

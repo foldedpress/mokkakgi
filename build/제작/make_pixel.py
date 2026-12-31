@@ -1,6 +1,6 @@
 """칸과 점으로 짜는 네 벌을 굽는다. 기운모꼴(it), 방울모꼴(blob), 주사선체(crt), 오락실체(dot)
 사용: make_pixel.py [it blob crt dot]"""
-import sys,os,math
+import sys,os,math,json
 from base import *
 from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -308,10 +308,22 @@ def cellfont(en,ko,M,S,E,u,dy,A,asc,desc,part,keyf,wt,gap,tgt,step,air=0,pole=0)
     """M: 로마자, S: 기호, E: 한글 틀, u: 칸, dy: 한글을 내리는 줄 수, A: 한글 너비(칸)"""
     from grid import key
     ex={};g={};a={}
+    def lined(R):
+        """주사선체 1.100: level_px.py가 푼 줄들 {(줄, 왼 칸):(칸 수, 꼬리, 굵기, 한쪽 끝을 늘인 값)}. 아래위로 똑같은 줄은 한 부품으로 묶는다"""
+        p=TTGlyphPen({}); p.glyphSet=ex; B=dict(R)
+        for y,x in sorted(B):
+            if (y,x) not in B: continue
+            v=B[y,x]; k=1
+            while k<step and B.get((y+k,x))==v: k+=1
+            for i in range(k): del B[y+i,x]
+            n='p%d_%s_%dh%dw%s'%(v[0],str(v[1]).replace('.','_'),k,v[2],str(v[3]).replace('-','m'))
+            if n not in ex: ex[n]=(part(v[0],v[1],k,v[2],v[3]),0)
+            p.addComponent(n,(1,0,0,1,x*u,y*u))
+        return p.glyph()
     def glyph(px,lv=0):
         p=TTGlyphPen({}); p.glyphSet=ex; R=runs(px); B={}
         for y,r in R.items():
-            for i,(x0,x1) in enumerate(r): B[y,x0]=(x1-x0,keyf(y,r[i+1][0]-x1 if i+1<len(r) else 99))
+            for i,(x0,x1) in enumerate(r): B[y,x0]=(x1-x0,keyf(y,r[i+1][0]-x1 if i+1<len(r) else 99))      # lv: 단계
         for y,x in sorted(B):
             if (y,x) not in B: continue
             v=B[y,x]; k=1
@@ -346,19 +358,27 @@ def cellfont(en,ko,M,S,E,u,dy,A,asc,desc,part,keyf,wt,gap,tgt,step,air=0,pole=0)
     import math,statistics as st
     nc=lambda i:len(E.syl(*key(i)))/(A+(key(i)[1] in 'ㅐㅒㅔㅖㅙㅞ')); MID=st.mean(nc(ord(c)-0xAC00) for c in SAM)
     lev=lambda i:max(-2,min(LIFT,round(math.log(MID/nc(i))/.16)))      # 글줄의 회색조: 성긴 글자는 줄과 점을 조금 굵게, 빽빽한 글자는 조금 가늘게
-    for i in ONLY: g[0xAC00+i]=glyph(mv(E.syl(*key(i)),d,-dy),lev(i)); a[0xAC00+i]=(A+(key(i)[1] in 'ㅐㅒㅔㅖㅙㅞ'))*u      # 오른쪽 끝에 기둥이 서는 글자는 한 칸 넓게
+    if en=='Jusaseon':
+        import level_px; from concurrent.futures import ProcessPoolExecutor; F=level_px.Scan(); I=list(ONLY); jobs=int(os.environ.get('JOBS',4))
+        for ch,(px,w) in Q.items():
+            if ch.isalnum() and ord(ch)<0x250: P=level_px.table(px); g[ord(ch)]=lined(level_px.snap(F.lay(P,None,F.fit(P,None)[0])))      # 로마자와 숫자도 같은 짙기로
+        with ProcessPoolExecutor(jobs) as X: done=dict(q for r in X.map(level_px.baked,[I[j::jobs*3] for j in range(jobs*3)]) for q in r)
+        draw=lambda i:lined(done[i])
+    else: draw=lambda i:glyph(mv(E.syl(*key(i)),d,-dy),lev(i))
+    for i in ONLY: g[0xAC00+i]=draw(i); a[0xAC00+i]=(A+(key(i)[1] in 'ㅐㅒㅔㅖㅙㅞ'))*u      # 오른쪽 끝에 기둥이 서는 글자는 한 칸 넓게
     K=kernings(Q,[c for c in PAIR if c in Q],u,tgt,-3,2,reach=2,near=.5); print(en,'부품',len(ex),flush=True)
     g[0xAD],a[0xAD]=g[45],a[45]
     build(en,ko,'Regular',1008,asc,desc,g,a,K,ttf=True,extra=ex,ver=VER,weight=wt,cap=M.C*u,xh=M.X*u)
 def crt():
     from cellroman import CR,CS,SCAN
     u=36; H=12; LEAD=.35*u; UP=6      # 1008은 36의 28배: 84의 배수 크기에서 줄 24와 틈 12가 화소에 맞는다. UP은 줄의 위끝을 화소 금에 맞추는 값
-    def part(n,t,k,lv=0):
-        """왼쪽은 둥글게 시작하고 오른쪽은 길게 가늘어지는 줄 k개"""
-        p=TTGlyphPen(None); x0=-.1*u; x1=(n-.25)*u; e=(n+t)*u; f=lambda x,y:(round(x),round(y)); q=.4142
+    def part(n,t,k,lv=0,dx=None):
+        """왼쪽은 둥글게 시작하고 오른쪽은 길게 가늘어지는 줄 k개. dx를 주면(1.100) lv는 줄의 굵기 그대로이고 양 끝을 dx씩 늘인다"""
+        p=TTGlyphPen(None); D=dx or 0; x0=-.1*u-D; x1=(n-.25)*u+D; e=(n+t)*u+D; f=lambda x,y:(round(x),round(y)); q=.4142
         for i in range(k):
-            m=(i+.5)*u+UP; a,b=LEAD,H+lv*(.6 if lv<=0 else 1.1)      # 1.0: 성긴 쪽은 단계마다 더 굵게
-            p.moveTo(f(x0+a,m+b)); p.lineTo(f(x1,m+b)); p.qCurveTo(f(x1+(e-x1)*2/3,m),f(e,m)); p.qCurveTo(f(x1+(e-x1)*2/3,m),f(x1,m-b)); p.lineTo(f(x0+a,m-b)); p.qCurveTo(f(x0+a-a*q,m-b),f(x0,m-b*q),f(x0,m)); p.qCurveTo(f(x0,m+b*q),f(x0+a-a*q,m+b),f(x0+a,m+b)); p.closePath()
+            m=(i+.5)*u+UP; a,b=LEAD,(lv/2 if lv else H)*(1.12 if n>=8 and dx is None else 1); c=b      # 1.0: 성긴 쪽은 단계마다 더 굵게
+            if dx is not None: b=(lv+1)//2; c=lv//2      # 1.100: 홀수 굵기도 그 굵기 그대로(위로 한 단위)
+            p.moveTo(f(x0+a,m+b)); p.lineTo(f(x1,m+b)); p.qCurveTo(f(x1+(e-x1)*2/3,m),f(e,m)); p.qCurveTo(f(x1+(e-x1)*2/3,m),f(x1,m-c)); p.lineTo(f(x0+a,m-c)); p.qCurveTo(f(x0+a-a*q,m-c),f(x0,m-c*q),f(x0,m)); p.qCurveTo(f(x0,m+b*q),f(x0+a-a*q,m+b),f(x0+a,m+b)); p.closePath()
         return p.glyph()
     part.row=False; TRAIL=4.5      # 1.0(1.000): 글자 안쪽으로 넓게 열린 자리에서는 잔상 꼬리를 틈의 절반까지(이 칸 수까지) 끈다. 0.900까지는 2
     cellfont('Jusaseon','주사선체',CR,CS,SCAN,u,3,27,25*u,7*u,part,lambda y,g:min(TRAIL,g*.5) if 3<g<99 else 2 if g>2 else 1.5 if g==2 else .5,400,((1,2),8,4),3,25,air=1,pole=1)
